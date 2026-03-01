@@ -648,14 +648,16 @@ func InstallOrAddService(c *gin.Context) {
 				}
 			}
 		case "pypi", "uv", "pip":
-			// PyPI package validation and get description info
-			description, err := validateAndGetPyPIPackageInfo(c.Request.Context(), cleanPackageName)
-			if err != nil {
-				common.RespError(c, http.StatusBadRequest,
-					i18n.Translate("package_not_found", lang, requestBody.PackageName), err)
-				return
+			if !isCustomSource {
+				// Validate package in PyPI for marketplace installs.
+				description, err := validateAndGetPyPIPackageInfo(c.Request.Context(), cleanPackageName)
+				if err != nil {
+					common.RespError(c, http.StatusBadRequest,
+						i18n.Translate("package_not_found", lang, requestBody.PackageName), err)
+					return
+				}
+				packageDescription = description
 			}
-			packageDescription = description
 			// TODO: Implement automatic environment variable discovery for PyPI packages
 		}
 		// Check if all required environment variables are provided

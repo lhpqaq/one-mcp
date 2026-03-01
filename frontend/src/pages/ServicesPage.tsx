@@ -189,10 +189,25 @@ export function ServicesPage() {
             return { packageManager: '', packageName: '' };
         }
 
+        if (managerToken === 'uvx') {
+            for (let i = 0; i < args.length; i++) {
+                const arg = args[i];
+                if (arg === '--from' && i + 1 < args.length) {
+                    return { packageManager: 'uv', packageName: args[i + 1] };
+                }
+                if (arg.startsWith('--from=')) {
+                    const fromValue = arg.slice('--from='.length);
+                    if (fromValue) {
+                        return { packageManager: 'uv', packageName: fromValue };
+                    }
+                }
+            }
+        }
+
         const booleanFlags =
             managerToken === 'npx'
                 ? new Set(['-y', '--yes', '--no-install', '--prefer-offline', '--quiet'])
-                : new Set(['--quiet', '--preview', '--system', '--strict']);
+                : new Set(['--quiet', '--preview', '--system', '--strict', '--clear']);
 
         let packageName = '';
         for (let i = 0; i < args.length; i++) {
